@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS rules(version TEXT PRIMARY KEY,active INTEGER NOT NULL DEFAULT 0);
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_clean_rule ON rules(active) WHERE active=1;
+CREATE TABLE IF NOT EXISTS plans(plan_id TEXT PRIMARY KEY,generation TEXT NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS access_log(access_id TEXT PRIMARY KEY,plan_id TEXT NOT NULL,zone_id TEXT NOT NULL,
+ generation TEXT NOT NULL,UNIQUE(plan_id,zone_id));
+CREATE TABLE IF NOT EXISTS gate_events(
+ event_seq INTEGER PRIMARY KEY AUTOINCREMENT,
+ event_id TEXT NOT NULL UNIQUE,
+ plan_id TEXT NOT NULL,
+ zone_id TEXT,
+ outcome TEXT NOT NULL,
+ reason TEXT NOT NULL
+);

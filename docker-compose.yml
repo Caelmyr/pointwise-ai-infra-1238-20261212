@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    ports: ["24631:24631"]
+    environment: {CLEANPRESSURE_PORT: "24631"}
+    command: ["python3","-m","cleanpressure","serve","--db","/tmp/cleanpressure.sqlite3","--host","0.0.0.0","--port","24631"]

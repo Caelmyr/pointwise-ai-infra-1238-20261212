@@ -1,0 +1,3 @@
+{"zone_scoped":{"released":["A","B","C"],"sealed":["D"]},
+"suite":{"released":[],"sealed":["A","B","C","D"]},
+"after_d":{"released":["D"],"delta_pa":"10"}}

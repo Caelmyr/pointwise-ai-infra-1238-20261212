@@ -1,0 +1,3 @@
+{"batch_id":"r12","zone_id":"A","main_pa":17,"corridor_pa":5,"reference_delta_pa":12,"revision":1,"source":"sensor"}
+{"batch_id":"r12","zone_id":"B","main_pa":20,"corridor_pa":5,"reference_delta_pa":15,"revision":1,"source":"sensor"}
+{"batch_id":"r12","zone_id":"D","main_pa":15,"corridor_pa":5,"reference_delta_pa":null,"revision":1,"source":"sensor"}
