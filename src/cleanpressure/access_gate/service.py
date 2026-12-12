@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from cleanpressure.release_ledger import ReleaseLedger, ReleaseMissing
+from cleanpressure.release_ledger import ReleaseLedger, ReleaseMissing, StaleRelease, ReleaseConflict
 
-from .contracts import AccessError, GateReceipt
+from .contracts import AccessError, AccessConflictError, StaleAccessError, GateReceipt
 
 
 class AccessGate:
@@ -23,6 +23,10 @@ class AccessGate:
                 "unknown_plan",
             )
             raise AccessError("unknown plan") from exc
+        except StaleRelease as exc:
+            raise StaleAccessError(str(exc)) from exc
+        except ReleaseConflict as exc:
+            raise AccessConflictError(str(exc)) from exc
         except Exception as exc:
             raise AccessError(str(exc)) from exc
         receipt = GateReceipt(
@@ -57,7 +61,21 @@ class AccessGate:
                 False,
                 "zone_not_released",
             )
-        receipt = self.open(plan_id)
+        try:
+            receipt = self.open(plan_id)
+        except StaleAccessError:
+            self.ledger.record_event(
+                plan_id,
+                zone_id,
+                "rejected",
+                "stale_generation",
+            )
+            return self._admission(
+                plan_id,
+                zone_id,
+                False,
+                "stale_generation",
+            )
         allowed = zone_id in receipt.zones
         return self._admission(
             plan_id,

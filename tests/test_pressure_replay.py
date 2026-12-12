@@ -10,8 +10,26 @@ class TestPressureReplay(unittest.TestCase):
     def test_bench(self):
         r=PressureReplay().bench(100);self.assertEqual(r["items"],100);self.assertGreater(r["throughput_per_second"],0)
     def test_demo(self):
-        with CleanPressureApplication() as app:r=app.demo()
-        self.assertEqual(r["scoped"]["plan"]["actions"][0]["zone_id"],"A");self.assertEqual(r["suite"]["plan"]["actions"],[])
+        with CleanPressureApplication() as app:
+            r = app.demo()
+        self.assertEqual(r["policy"]["strategy"], "zone_scoped")
+        self.assertTrue(r["strategy_switch_blocked"])
+        self.assertEqual(
+            r["partial_release"]["plan"]["actions"][0]["zone_id"], "A"
+        )
+        self.assertEqual(
+            [x["zone_id"] for x in r["partial_release"]["plan"]["actions"]],
+            ["A", "B", "C"],
+        )
+        self.assertEqual(
+            [x["zone_id"] for x in r["incremental_release"]["plan"]["actions"]],
+            ["D"],
+        )
+        self.assertTrue(r["first_open"]["receipt"]["zones"] == ["A", "B", "C"])
+        self.assertTrue(r["replayed_open"]["receipt"]["replayed"])
+        self.assertTrue(r["drift_invariance"]["offset_invariant"])
+        self.assertTrue(r["rule_rollback_refused"])
+        self.assertIn("D", r["historical_receipt_after_rollback"]["zones"])
     def test_http(self):
         with CleanPressureApplication() as app:
             s=build_server(app,"127.0.0.1",0);t=threading.Thread(target=s.serve_forever,daemon=True);t.start()

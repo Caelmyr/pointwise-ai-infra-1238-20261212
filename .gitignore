@@ -3,4 +3,8 @@ __pycache__/
 *.db
 *.db-shm
 *.db-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+var/
 .pytest_cache/

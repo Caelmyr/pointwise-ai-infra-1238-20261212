@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 
 class AccessError(RuntimeError):pass
+class StaleAccessError(AccessError):pass
+class AccessConflictError(AccessError):pass
 @dataclass(frozen=True)
 class GateReceipt:
     plan_id:str;zones:tuple[str,...];replayed:bool

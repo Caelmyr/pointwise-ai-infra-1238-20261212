@@ -240,6 +240,31 @@ class ReleaseLedger:
             ).fetchall()
         return tuple(str(row["plan_id"]) for row in rows)
 
+    def applied_zones(self, batch_id: str) -> frozenset[str]:
+        """Zones already opened by plans derived from one evidence batch."""
+        zones: set[str] = set()
+        with self.lock:
+            for plan_id in self.plans():
+                plan = self.plan(plan_id)
+                if plan.batch_id == batch_id:
+                    zones.update(
+                        item.zone_id for item in self.accesses(plan_id)
+                    )
+        return frozenset(zones)
+
+    def receipt(self, plan_id: str) -> dict[str, object]:
+        """Reconstruct the gate receipt for a plan from persisted evidence."""
+        plan = self.plan(plan_id)
+        records = self.accesses(plan_id)
+        return {
+            "plan_id": plan_id,
+            "generation": plan.generation,
+            "strategy": plan.strategy,
+            "zones": [item.zone_id for item in records],
+            "replayed": bool(records),
+            "access_ids": [item.access_id for item in records],
+        }
+
     def gate_events(
         self, plan_id: str | None = None
     ) -> tuple[dict[str, object], ...]:
